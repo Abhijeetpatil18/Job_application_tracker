@@ -35,10 +35,22 @@ Production:
 npm start
 ```
 
+## Email accounts
+
+Use Node 22.12 or newer. Signup and login accept a JSON email and password (8–128 characters). Both return the account email and set a seven-day HttpOnly session cookie. Passwords are salted and hashed with scrypt. Email ownership verification and password reset are outside this flow.
+
+The frontend uses the Vite proxy at /api. For production use HTTPS, NODE_ENV=production and CLIENT_ORIGIN set to the exact frontend origin without a trailing slash. The default development origins are http://127.0.0.1:5173 and http://localhost:5173.
+
+All jobs and stats require a session and are scoped to the account. Existing documents without an owner stay hidden until the operator confirms ownership and sets owner to the corresponding User ObjectId.
+
 ## Available endpoints
 
 | Method | Path               | Description |
 |--------|--------------------|-------------|
+| POST | /api/auth/signup | Register and start a session (201). Duplicate email returns 409. |
+| POST | /api/auth/login | Start a session (200). Invalid credentials return 401. |
+| GET | /api/auth/me | Return the signed-in email or 401. |
+| POST | /api/auth/logout | Revoke the session and clear the cookie. |
 | GET    | /api/health        | Health check; returns `{ success: true, message: "Server is running", database: <readyState> }` |
 | GET    | /api/jobs          | List job applications (newest first). Query: `?status=Applied\|Interview\|Selected\|Rejected`, `?q=<text>` (searches company and role, case-insensitive) |
 | GET    | /api/jobs/stats    | Dashboard stats: `{ total, Applied, Interview, Selected, Rejected }` counts |
@@ -52,7 +64,8 @@ All responses use the shape `{ success, data }` on success and `{ success: false
 Example create:
 
 ```bash
-curl -X POST http://localhost:5000/api/jobs \
+curl -c cookies.txt -H "Content-Type: application/json" -d '{"email":"demo@example.com","password":"example-only-password"}' http://localhost:5000/api/auth/signup
+curl -b cookies.txt -X POST http://localhost:5000/api/jobs \
   -H "Content-Type: application/json" \
   -d '{"company":"Acme","role":"Frontend Developer","description":"React role","status":"Applied"}'
 ```
@@ -60,6 +73,8 @@ curl -X POST http://localhost:5000/api/jobs \
 `readyState`: `0` = disconnected, `1` = connected, `2` = connecting, `3` = disconnecting.
 
 ## Verification
+
+With both packages installed, build client/ using npm run build with VITE_API_URL=/api. Then run node test/auth.integration.js from server/. It uses a temporary database on local MongoDB port 27017 and Edge on Windows or Playwright Chromium elsewhere. It covers registration, login, session expiry, logout, and job isolation.
 
 With MongoDB running at `MONGO_URI`:
 
@@ -91,4 +106,4 @@ server/
     └── middleware/   # Custom middleware (to be added)
 ```
 
-The frontend React app (`client/`) will be added as a separate step, keeping frontend and backend separate per the assessment requirements.
+The React frontend lives in client/.

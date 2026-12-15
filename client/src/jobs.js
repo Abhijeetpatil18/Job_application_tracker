@@ -56,21 +56,13 @@ const local = {
   remove: id => save(local.list().filter(row => row._id !== id))
 }
 
-const url = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, '')
-async function request(method, id, data) {
-  const path = id ? '/' + encodeURIComponent(id) : ''
-  const response = await fetch(url + '/jobs' + path, {
-    method,
-    headers: data && {'Content-Type': 'application/json'},
-    body: JSON.stringify(data),
-    signal: AbortSignal.timeout(15000)
-  })
-  const result = await response.json()
-  if (!response.ok || !result.success) throw new Error(result.message || 'Request failed')
-  return result.data
+import { api, online } from './api'
+
+function request(method, id, data) {
+  return api('/jobs' + (id ? '/' + encodeURIComponent(id) : ''), method, data)
 }
 
-export const jobs = url ? {
+export const jobs = online ? {
   list: () => request('GET'),
   create: data => request('POST', null, data),
   update: (id, data) => request('PUT', id, data),

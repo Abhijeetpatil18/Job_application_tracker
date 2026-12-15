@@ -7,6 +7,7 @@ import { FaAmazon, FaMicrosoft } from 'react-icons/fa'
 import { SiSpotify, SiAirbnb, SiStripe, SiNetflix, SiGithub, SiMeta, SiNotion } from 'react-icons/si'
 import { Summary, Analytics } from './Dashboard'
 import Editor from './Editor'
+import Auth from './Auth'
 import { jobs, statuses } from './jobs'
 import '@fontsource-variable/inter'
 import './style.css'
@@ -38,7 +39,7 @@ function Dropdown({label, value, change, children, icon:Icon}) {
   return <label className="control dropdown"><Icon size={16}/><select aria-label={label} value={value} onChange={e=>change(e.target.value)}>{children}</select><ChevronDown size={15}/></label>
 }
 
-function App() {
+function App({user, logout}) {
   const [rows,setRows] = useState(null)
   const [error,setError] = useState('')
   const [editing,setEditing] = useState(null)
@@ -99,7 +100,11 @@ function App() {
         <button aria-pressed={!analytics} onClick={()=>setAnalytics(false)}><BriefcaseBusiness/>Applications</button>
         <button aria-pressed={analytics} onClick={()=>setAnalytics(true)}><ChartNoAxesColumn/>Analytics</button>
       </nav>
-      <div className="profile"><button className="icon" aria-label="Toggle dark mode" onClick={()=>setDark(!dark)}>{dark?<Sun/>:<Moon/>}</button><span className="avatar">AP</span></div>
+      <div className="profile">
+        <button className="icon" aria-label="Toggle dark mode" onClick={()=>setDark(!dark)}>{dark?<Sun/>:<Moon/>}</button>
+        {user && <><span className="avatar" title={user.email}>{user.email[0].toUpperCase()}</span>
+          <button className="signout" onClick={logout}>Log out</button></>}
+      </div>
     </div></header>
     <main className="wrap">
       <div className="line intro"><div>
@@ -136,4 +141,4 @@ function App() {
     {editing && <Editor job={editing} commit={commit} close={()=>setEditing(null)}/>}
   </>
 }
-createRoot(document.getElementById('root')).render(<App/>)
+createRoot(document.getElementById('root')).render(<Auth Dashboard={App}/>)

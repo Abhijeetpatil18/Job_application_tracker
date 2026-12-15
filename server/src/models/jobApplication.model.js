@@ -5,6 +5,7 @@ const STATUSES = ['Applied', 'Interview', 'Selected', 'Rejected'];
 
 const jobApplicationSchema = new mongoose.Schema(
   {
+    owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, immutable: true },
     company: {
       type: String,
       required: [true, 'Company name is required'],
@@ -43,7 +44,7 @@ const jobApplicationSchema = new mongoose.Schema(
 );
 
 // Speeds up search/filter queries and keeps the list sorted newest-first.
-jobApplicationSchema.index({ status: 1, appliedDate: -1 });
+jobApplicationSchema.index({ owner: 1, appliedDate: -1 });
 
 // Reuse the model if it was already registered (avoids OverwriteModelError on reload).
 const JobApplication =

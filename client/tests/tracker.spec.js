@@ -47,6 +47,7 @@ test('layout fits phones, tablets and desktops',async ({page})=>{
 test('API mode handles retry and persists through REST requests',async ({page})=>{
   let rows = [], fail = true
   const methods = []
+  await page.route('**/api/auth/me', route=>route.fulfill({json:{success:true,data:{email:'demo@example.com'}}}))
   await page.route('**/api/jobs**',async route=>{
     const req = route.request()
     const method = req.method()

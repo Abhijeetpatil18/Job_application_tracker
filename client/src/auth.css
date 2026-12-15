@@ -1,0 +1,32 @@
+.auth {
+  min-height:100dvh;
+  padding:36px 16px;
+  display:grid;
+  gap:28px;
+  justify-items:center;
+  align-content:center;
+  background:radial-gradient(ellipse at top,var(--tint),transparent 68%);
+}
+.auth form {
+  width:min(100%,424px);
+  padding:clamp(22px,6vw,36px);
+  box-shadow:0 12px 42px #2820520b;
+}
+.auth h1 { font-size:26px; letter-spacing:-.8px }
+.auth fieldset { margin-top:24px }
+.auth fieldset input { height:46px; font-size:16px }
+.auth .password { position:relative; margin-top:7px }
+.auth .password input { padding-right:48px }
+.password button { position:absolute; right:6px; top:5px }
+.auth .primary { width:100%; margin-top:24px }
+.auth .alternate { text-align:center; margin:22px 0 0 }
+.alternate button,.signout { color:var(--accent); font-weight:620 }
+.alternate button:hover,.signout:hover { text-decoration:underline }
+.profile .signout { font-size:13px }
+@media(max-width:740px) {
+  .top .profile { gap:9px }
+  .profile .avatar { width:30px; height:30px }
+}
+@media(max-width:350px) {
+  .profile .avatar { display:none }
+}

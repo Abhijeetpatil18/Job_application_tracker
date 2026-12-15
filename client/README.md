@@ -13,7 +13,9 @@ Open the local URL printed by Vite. Click an application to edit its fields or d
 
 The backend is the default data source. `client/.env.local` sets `VITE_API_URL=/api`, and Vite's dev server proxies `/api` to the Express server on port 5000 (see `server.proxy` in vite.config.js), so run the backend first (see ../server/README.md), then `npm run dev` here.
 
-To run standalone without the backend, remove `.env.local` (or empty `VITE_API_URL`) and restart Vite: the app then falls back to seeding 24 examples into this browser under trackly.jobs.v1, and changes stay local-only.
+Choose Sign up to create an account with an email and password. Signup opens your dashboard immediately. Log out revokes the current session. Session cookies expire after seven days.
+
+For an offline demo set `VITE_API_URL=` explicitly and restart Vite. This mode skips authentication and uses browser-only examples under trackly.jobs.v1. It cannot access server records.
 
 For a same-origin production deployment, build with `npm run build` and serve dist/ behind the API (or any static host with an /api reverse proxy). Vite embeds frontend variables in the bundle, so keep secrets out of them — the database password lives only in ../server/.env.
 

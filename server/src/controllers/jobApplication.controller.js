@@ -39,7 +39,7 @@ const notFound = () => new ApiError(404, 'Job application not found');
 const listJobApplications = async (req, res, next) => {
   try {
     const { status, q } = req.query;
-    const filter = {};
+    const filter = { owner: req.user._id };
 
     if (status !== undefined) {
       if (!STATUSES.includes(status)) {
@@ -63,6 +63,7 @@ const listJobApplications = async (req, res, next) => {
 const getJobStats = async (req, res, next) => {
   try {
     const grouped = await JobApplication.aggregate([
+      { $match: { owner: req.user._id } },
       { $group: { _id: '$status', count: { $sum: 1 } } },
     ]);
     const stats = { total: 0, Applied: 0, Interview: 0, Selected: 0, Rejected: 0 };
@@ -80,7 +81,7 @@ const getJobStats = async (req, res, next) => {
 const getJobApplication = async (req, res, next) => {
   try {
     assertValidId(req.params.id);
-    const application = await JobApplication.findById(req.params.id);
+    const application = await JobApplication.findOne({ _id: req.params.id, owner: req.user._id });
     if (!application) throw notFound();
     res.status(200).json({ success: true, data: application });
   } catch (err) {
@@ -91,7 +92,7 @@ const getJobApplication = async (req, res, next) => {
 // POST /api/jobs
 const createJobApplication = async (req, res, next) => {
   try {
-    const application = await JobApplication.create(pickAllowed(req.body));
+    const application = await JobApplication.create({ ...pickAllowed(req.body), owner: req.user._id });
     res.status(201).json({ success: true, data: application });
   } catch (err) {
     next(toApiError(err));
@@ -102,10 +103,10 @@ const createJobApplication = async (req, res, next) => {
 const updateJobApplication = async (req, res, next) => {
   try {
     assertValidId(req.params.id);
-    const application = await JobApplication.findByIdAndUpdate(
-      req.params.id,
+    const application = await JobApplication.findOneAndUpdate(
+      { _id: req.params.id, owner: req.user._id },
       pickAllowed(req.body),
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!application) throw notFound();
     res.status(200).json({ success: true, data: application });
@@ -118,7 +119,7 @@ const updateJobApplication = async (req, res, next) => {
 const deleteJobApplication = async (req, res, next) => {
   try {
     assertValidId(req.params.id);
-    const application = await JobApplication.findByIdAndDelete(req.params.id);
+    const application = await JobApplication.findOneAndDelete({ _id: req.params.id, owner: req.user._id });
     if (!application) throw notFound();
     res.status(200).json({ success: true, message: 'Job application deleted', data: application });
   } catch (err) {
